@@ -664,7 +664,7 @@
             if (!promo || !count || END - Date.now() <= 0) return;
 
             var RPC = 'https://ethereum-rpc.publicnode.com';
-            var REGISTRAR = '0x16ebaA4A7f29E6c44DC344A4b81d78995C67ecD0';
+            var REGISTRAR = '0x852ACdfC9B63C52B651EadbfF320312F93b65Ca1'; // SubnameRegistrarV2 (ENSv2)
             // parents(bytes32) selector + namehash("qubic.eth")
             var CALLDATA = '0x4bf55e26c7b6705108b5105343de214925517f1ee7927eefefb846537cd794a7ca290899';
             var PROMO_PRICE_WEI = BigInt('0x2386f26fc10000'); // 0.01 ETH
@@ -690,11 +690,11 @@
                     params: [{ to: REGISTRAR, data: CALLDATA }, 'latest']
                 })
             }).then(function (r) { return r.json(); }).then(function (res) {
-                // returns (bool enabled, uint64 ttl, uint256 standardPrice, uint256 memberFreeQuota)
+                // returns (bool enabled, uint256 standardPrice, uint256 memberFreeQuota)
                 var hex = res && res.result;
-                if (!hex || hex.length < 2 + 4 * 64) return;
+                if (!hex || hex.length < 2 + 3 * 64) return;
                 var enabled = BigInt('0x' + hex.slice(2, 66)) === BigInt(1);
-                var price = BigInt('0x' + hex.slice(2 + 2 * 64, 2 + 3 * 64));
+                var price = BigInt('0x' + hex.slice(2 + 64, 2 + 2 * 64));
                 if (enabled && price === PROMO_PRICE_WEI) tick();
             }).catch(function () { /* promo stays hidden */ });
         })();

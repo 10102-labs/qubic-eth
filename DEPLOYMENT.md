@@ -23,9 +23,12 @@ Push to `main`, or run the workflow manually from Actions. The workflow:
 1. Pins `./public/` to Pinata + Lighthouse + 4everland
 2. Calls `setContenthash` on `qubic.eth`'s ENS resolver
 
+Both steps run through `.github/scripts/omnipin-deploy.sh`, which fails the job unless the contenthash transaction is confirmed. Every 10102 site signs with the same deploy wallet, so two sites deploying at the same moment can sign the same nonce and one transaction is dropped. The script sends again only when the dropped transaction can no longer be mined, and never while it may still be pending.
+
 ## Verify
 
-- `https://qubic.eth.limo`
+- The run log ends with `Transaction succeeded`
+- `https://qubic.eth.limo` (the `x-ipfs-roots` response header equals the `Root CID` in the run log)
 - Direct IPFS via the CID in workflow logs
 
 5-15 min for ENS gateway cache to refresh.
